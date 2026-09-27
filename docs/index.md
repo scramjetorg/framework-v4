@@ -1,6 +1,19 @@
 # Scramjet Framework API
 
-Public root exports for the Node.js 22+ Framework package.
+Scramjet Framework is a Node.js 22+ library for composing object-mode streams
+on top of Scramjet Core. Values can be processed with synchronous or
+asynchronous transforms, then combined into readable chains that preserve
+normal Node stream backpressure and Framework stream types.
+
+```js
+import { DataStream } from "scramjet";
+
+const doubled = await DataStream.from([1, 2, 3])
+  .map(async (value) => value * 2)
+  .filter((value) => value > 2)
+  .toArray();
+// doubled is [4, 6]
+```
 
 ### `pipeline`
 
@@ -38,4 +51,11 @@ Default object containing the complete public root API.
 
 ## Stream classes
 
-See the class references for DataStream, StringStream, BufferStream, MultiStream, NumberStream, and WindowStream.
+| Class | Reference |
+| --- | --- |
+| DataStream | [DataStream](./DataStream.md) |
+| StringStream | [StringStream](./StringStream.md) |
+| BufferStream | [BufferStream](./BufferStream.md) |
+| MultiStream | [MultiStream](./MultiStream.md) |
+| NumberStream | [NumberStream](./NumberStream.md) |
+| WindowStream | [WindowStream](./WindowStream.md) |

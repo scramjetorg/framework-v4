@@ -25,6 +25,8 @@ const doclets = JSON.parse(json).filter((doclet) => doclet.access !== "private" 
 const text = (value = "") => String(value).trim();
 const typeText = (type) => type?.names?.join(" | ") ?? "";
 const params = (doclet) => (doclet.params ?? []).map((param) => `${param.optional ? "[" : ""}${param.name}${param.optional ? "]" : ""}`).join(", ");
+const moduleDoclet = doclets.find((doclet) => doclet.kind === "module" && doclet.meta?.filename === "index.js");
+const moduleIntroduction = [text(moduleDoclet?.description), ...(moduleDoclet?.examples ?? []).map((example) => `\n\n\`\`\`js\n${text(example)}\n\`\`\``)].filter(Boolean);
 const methodMarkdown = (doclet) => {
   const signature = `${doclet.scope === "static" ? "static " : ""}${doclet.name}(${params(doclet)})`;
   const lines = [`### \`${signature}\``, "", text(doclet.description || doclet.longdescription) || "No description provided.", ""];
@@ -49,7 +51,7 @@ const classMarkdown = (name) => {
   return `${lines.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 };
 const rootDoclets = doclets.filter((doclet) => doclet.meta?.filename === "index.js" && ["function", "member", "constant"].includes(doclet.kind) && doclet.description);
-const rootLines = ["# Scramjet Framework API", "", "Public root exports for the Node.js 22+ Framework package.", ""];
+const rootLines = ["# Scramjet Framework API", "", ...moduleIntroduction, ""];
 for (const doclet of rootDoclets) {
   if (doclet.kind === "constant") rootLines.push(`### \`${doclet.name}\``, "", text(doclet.description), "");
   else rootLines.push(methodMarkdown(doclet));
@@ -62,7 +64,14 @@ const rootCompatibility = [
 ];
 rootLines.push("## Additional root exports", "");
 for (const [name, description] of rootCompatibility) rootLines.push(`### \`${name}\``, "", description, "");
-rootLines.push("## Stream classes", "", "See the class references for DataStream, StringStream, BufferStream, MultiStream, NumberStream, and WindowStream.", "");
+rootLines.push(
+  "## Stream classes",
+  "",
+  "| Class | Reference |",
+  "| --- | --- |",
+  ...["DataStream", "StringStream", "BufferStream", "MultiStream", "NumberStream", "WindowStream"].map((name) => `| ${name} | [${name}](./${name}.md) |`),
+  "",
+);
 const outputs = new Map([
   ["index.md", rootLines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n"],
   ...["DataStream", "StringStream", "BufferStream", "MultiStream", "NumberStream", "WindowStream"].map((name) => [`${name}.md`, classMarkdown(name)]),
