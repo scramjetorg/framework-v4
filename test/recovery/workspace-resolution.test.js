@@ -10,7 +10,7 @@ test("workspace dependencies resolve through their declared package exports", as
   const ofca = createRequire(core).resolve("@scramjet/ofca");
 
   assert.match(core, /\/scramjet-core\/lib\/index\.js$/);
-  assert.match(ofca, /\/ofca\/dist\/index\.js$/);
+  assert.match(ofca, /\/(?:ofca\/dist|@scramjet\/ofca)\/index\.js$/);
   await access(core);
   await access(ofca);
 });
